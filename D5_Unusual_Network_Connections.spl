@@ -1,0 +1,9 @@
+index=lab_windows "<EventID>3</EventID>"
+| rex field=_raw "<Data Name='Image'>(?<Image>[^<]+)</Data>"
+| rex field=_raw "<Data Name='User'>(?<User>[^<]+)</Data>"
+| rex field=_raw "<Data Name='DestinationIp'>(?<DestinationIp>[^<]+)</Data>"
+| rex field=_raw "<Data Name='DestinationPort'>(?<DestinationPort>[^<]+)</Data>"
+| rex field=_raw "<Data Name='Protocol'>(?<Protocol>[^<]+)</Data>"
+| where NOT (DestinationPort IN ("53","80","123","443","5353","5355"))
+| stats count as ConnectionCount by User Image DestinationIp DestinationPort Protocol
+| sort -ConnectionCount
