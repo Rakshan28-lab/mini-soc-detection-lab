@@ -1,0 +1,9 @@
+
+index=lab_windows "<EventID>1</EventID>"
+| rex field=_raw "<Data Name='Image'>(?<Image>[^<]+)</Data>"
+| rex field=_raw "<Data Name='CommandLine'>(?<CommandLine>[^<]+)</Data>"
+| rex field=_raw "<Data Name='User'>(?<User>[^<]+)</Data>"
+| search Image="*powershell.exe"
+| where match(CommandLine,"(?i)(-enc|-encodedcommand|-nop|-noprofile|-w hidden|downloadstring|invoke-expression|\biex\b)")
+| table _time User Image CommandLine
+| sort -_time
