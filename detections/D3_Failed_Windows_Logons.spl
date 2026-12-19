@@ -1,0 +1,9 @@
+
+index=lab_windows source="WinEventLog:Security" "<EventID>4625</EventID>"
+| rex field=_raw "<Data Name='TargetUserName'>(?<TargetUserName>[^<]+)</Data>"
+| rex field=_raw "<Data Name='IpAddress'>(?<IpAddress>[^<]+)</Data>"
+| rex field=_raw "<Data Name='LogonType'>(?<LogonType>[^<]+)</Data>"
+| rex field=_raw "<Data Name='ProcessName'>(?<ProcessName>[^<]+)</Data>"
+| stats count as FailedAttempts by TargetUserName IpAddress LogonType ProcessName
+| where FailedAttempts >= 3
+| sort -FailedAttempts
